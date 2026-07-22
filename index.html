@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>第4回 AI×ビジネス構築②｜ビジネスのサプライチェーン仕組み作り</title>
+<style>
+  :root {
+    --accent: #0b8d92;
+    --accent-2: #0a6e72;
+    --soft: #d9f2f1;
+    --softer: #eef8f7;
+    --border: #d0d7de;
+    --muted: #57606a;
+    --code-bg: #f6f8fa;
+    --warn-bg: #fff8c5;
+    --warn-border: #d4a72c;
+    --danger-bg: #ffebe9;
+    --danger-border: #cf222e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+    color: #1f2328; margin: 0; background: #fff; line-height: 1.8; font-size: 16px;
+  }
+
+  /* ---- sticky nav ---- */
+  nav.top {
+    position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.96);
+    backdrop-filter: blur(4px); border-bottom: 1px solid var(--border);
+    display: flex; gap: 2px; overflow-x: auto; padding: 8px 12px; font-size: .82rem;
+  }
+  nav.top a { color: var(--accent-2); text-decoration: none; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  nav.top a:hover { background: var(--soft); }
+
+  main { max-width: 860px; margin: 0 auto; padding: 0 22px 80px; }
+
+  /* ---- hero ---- */
+  .hero { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%); color: #fff; border-radius: 0 0 18px 18px; padding: 40px 28px 30px; margin: 0 -22px; }
+  .hero .eyebrow { font-size: .85rem; opacity: .92; margin: 0 0 6px; }
+  .hero h1 { font-size: clamp(1.5rem, 4.5vw, 2.1rem); margin: 0 0 14px; line-height: 1.4; }
+  .hero .facts { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: .9rem; }
+
+  h2 { font-size: 1.45rem; margin: 56px 0 12px; padding-bottom: 8px; border-bottom: 3px solid var(--soft); }
+  h2 .num { display: inline-block; background: var(--accent); color: #fff; border-radius: 8px; padding: 1px 11px; font-size: .8rem; font-weight: 800; vertical-align: middle; margin-right: 10px; }
+  h3 { font-size: 1.08rem; margin: 26px 0 8px; color: var(--accent-2); }
+  p, ul, ol { margin: 10px 0; }
+  ul, ol { padding-left: 26px; }
+  li { margin: 6px 0; }
+  a { color: var(--accent-2); }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; font-size: .88em; }
+
+  .callout { border-left: 5px solid var(--accent); background: var(--softer); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 16px 0; }
+  .callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+  .callout.danger { border-color: var(--danger-border); background: var(--danger-bg); }
+  .callout p { margin: 4px 0; }
+
+  /* ---- cards ---- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 18px 0; }
+  .card { border: 1px solid var(--border); border-radius: 12px; padding: 14px 14px 14px 52px; position: relative; }
+  .card .n { position: absolute; left: 13px; top: 13px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: .95rem; }
+  .card .t { font-weight: 800; }
+  .card .d { font-size: .86rem; color: var(--muted); }
+
+  /* ---- timetable ---- */
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: .95rem; }
+  th, td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  tr.brk td { background: #fff5e6; }
+  tr.key td { background: var(--softer); font-weight: 700; }
+  td.tm { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; width: 1%; }
+
+  /* ---- tools ---- */
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+  .tool { border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .tool.flowzu { border-top: 5px solid var(--accent); }
+  .tool.gpt { border-top: 5px solid #6f42c1; }
+  .tool h4 { margin: 0 0 4px; font-size: 1.05rem; }
+  .tool .role { font-size: .76rem; font-weight: 800; color: var(--muted); letter-spacing: .04em; }
+  @media (max-width: 680px) { .tools { grid-template-columns: 1fr; } }
+
+  /* ---- demo cards ---- */
+  .demos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+  .demo { border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .demo h4 { margin: 0 0 6px; }
+  .demo .tag { font-size: .74rem; font-weight: 800; color: var(--accent-2); background: var(--soft); border-radius: 999px; padding: 2px 10px; }
+  .demo ul { font-size: .9rem; padding-left: 20px; }
+  @media (max-width: 680px) { .demos { grid-template-columns: 1fr; } }
+
+  /* ---- steps ---- */
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 18px 0; }
+  .steps li { counter-increment: step; position: relative; padding: 10px 14px 10px 54px; border: 1px solid var(--border); border-radius: 12px; margin: 8px 0; }
+  .steps li::before { content: counter(step); position: absolute; left: 13px; top: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .steps li b { color: var(--accent-2); }
+  .steps li .sub { font-size: .86rem; color: var(--muted); }
+
+  /* ---- prompt ---- */
+  .promptbox { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 14px 0; }
+  .promptbox .bar { background: var(--accent-2); color: #fff; padding: 10px 14px; font-size: .85rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .promptbox pre { margin: 0; background: #0d2b2c; color: #e8f3f3; padding: 16px 18px; overflow-x: auto; font-size: .84rem; line-height: 1.65; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  button.copy {
+    background: #fff; color: var(--accent-2); border: none; border-radius: 8px;
+    padding: 7px 14px; font-weight: 800; font-size: .84rem; cursor: pointer;
+  }
+  button.copy:hover { background: var(--soft); }
+
+  /* ---- sheet (fill-in) ---- */
+  .sheetblk { border: 1px solid var(--border); border-radius: 12px; padding: 13px 16px; margin: 10px 0; }
+  .sheetblk .bh { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
+  .sheetblk .no { background: var(--accent); color: #fff; font-weight: 800; font-size: .8rem; border-radius: 5px; padding: 0 8px; }
+  .sheetblk .tm2 { font-size: .72rem; font-weight: 800; color: var(--accent-2); background: var(--soft); border-radius: 999px; padding: 1px 9px; }
+  .sheetblk .ttl { font-weight: 800; }
+  .sheetblk .q { font-size: .8rem; color: var(--muted); margin: 0 0 6px; }
+  textarea, input[type="text"] {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    font: inherit; font-size: .92rem; background: #fcfdfe; resize: vertical;
+  }
+  textarea:focus, input[type="text"]:focus { outline: 2px solid var(--soft); border-color: var(--accent); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .duo .cl { font-size: .76rem; font-weight: 800; color: var(--accent-2); margin: 4px 0 3px; }
+  @media (max-width: 680px) { .duo { grid-template-columns: 1fr; } }
+  .savemsg { font-size: .78rem; color: var(--muted); }
+
+  /* ---- fb grid ---- */
+  .fbgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .fbgrid .f { border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; font-size: .86rem; background: var(--softer); }
+  .fbgrid .f b { color: var(--accent-2); }
+  @media (max-width: 680px) { .fbgrid { grid-template-columns: 1fr; } }
+
+  footer { margin-top: 60px; border-top: 1px solid var(--border); padding-top: 16px; font-size: .82rem; color: var(--muted); }
+
+  @media print {
+    nav.top, button.copy { display: none; }
+    .hero { border-radius: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <a href="#goal">ゴール</a>
+  <a href="#flow">今日の流れ</a>
+  <a href="#idea">考え方</a>
+  <a href="#demo">デモ</a>
+  <a href="#work">ワーク手順</a>
+  <a href="#prompt">診断プロンプト</a>
+  <a href="#present">発表</a>
+  <a href="#homework">宿題</a>
+</nav>
+
+<main>
+
+<div class="hero">
+  <p class="eyebrow">AI時代の起業実践プログラム ― 第4回</p>
+  <h1>AI×ビジネス構築②<br>ビジネスのサプライチェーン仕組み作り</h1>
+  <div class="facts">
+    <span>📅 2026/7/31（金）19:00–21:00</span>
+    <span>📍 Lagoon KOZA</span>
+    <span>🎤 講師：西田 拓郎（フォーシーズ株式会社／Flowzu開発者）</span>
+  </div>
+</div>
+
+<div class="callout">
+  <p><strong>このページの使い方：</strong>今日はこの1ページだけ開いておけばOKです。講義パートはスクリーンと一緒に、ワーク・発表パートは手元のPCでこのページを使います。<strong>入力した内容はこのブラウザにだけ自動保存されます（サーバーには送信されません）。</strong></p>
+</div>
+
+<h2 id="goal"><span class="num">1</span>今日のゴール</h2>
+<p>今日のゴールはひとつ——<strong>自分の事業の「解像度」を一気に上げる</strong>こと。終わったとき、次の5つを持ち帰っている状態を目指します。</p>
+<div class="cards">
+  <div class="card"><div class="n">1</div><div class="t">事業の解像度が上がる</div><div class="d">構想が、工程の「流れ」として目に見える状態になる。</div></div>
+  <div class="card"><div class="n">2</div><div class="t">ボトルネックがわかる</div><div class="d">「ここが詰まると全部止まる」工程に気づく。</div></div>
+  <div class="card"><div class="n">3</div><div class="t">強みがわかる</div><div class="d">競合がマネしにくい、自分ならではの工程・資産が明確になる。</div></div>
+  <div class="card"><div class="n">4</div><div class="t">競合との違いがわかる</div><div class="d">よくある競合の流れと違う工程＝自分のポジションが見える。</div></div>
+  <div class="card"><div class="n">5</div><div class="t">誰と組むかがわかる</div><div class="d">自分で抱えない方がいい工程＝組むべきパートナーがわかる。</div></div>
+</div>
+<div class="callout warn">
+  <p><strong>今日やらないこと：</strong>新規顧客探しはやりません。お金の流れ（収益モデル）も必須にはしません——考えたい人は考えてOK。今日は<strong>「事業の流れ」を見える化して、言葉にする</strong>ことに集中します。</p>
+</div>
+
+<h2 id="flow"><span class="num">2</span>今日の流れ</h2>
+<table>
+  <tbody>
+    <tr><td class="tm">19:00</td><td>オープニング（今日のゴールと進め方）</td></tr>
+    <tr><td class="tm">19:08</td><td>デモ①② Flowzuで見える化 → ChatGPTで診断（スクリーンを見ながら）</td></tr>
+    <tr class="brk"><td class="tm">19:40</td><td>☕ 休憩（10分）</td></tr>
+    <tr class="key"><td class="tm">19:50</td><td>ワーク：自分の事業でやってみる（30分）</td></tr>
+    <tr class="key"><td class="tm">20:20</td><td>発表会：3人組で全員発表（1人＝発表5分＋フィードバック3分）</td></tr>
+    <tr><td class="tm">20:48</td><td>宿題の宣言・締め</td></tr>
+    <tr><td class="tm">21:00</td><td>終了</td></tr>
+  </tbody>
+</table>
+
+<h2 id="idea"><span class="num">3</span>今日の考え方</h2>
+<p><strong>事業とは、サプライチェーン（価値の流れ）です。</strong>仕入れて、作って、届けて、続けてもらう——この流れを1枚の図にした瞬間に、強み・ボトルネック・競合との違い・組むべき相手が「流れの上」に現れます。</p>
+<p>今日は2つの道具を、役割を分けて使います：</p>
+<div class="tools">
+  <div class="tool flowzu">
+    <div class="role">STEP 1 ／ 見える化</div>
+    <h4>🟦 Flowzu</h4>
+    <p style="font-size:.9rem;margin:6px 0 0;">事業を文章で説明すると、工程・担当つきの「流れ（スイムレーン図）」に変換してくれる。<br>👉 <a href="https://flowzu.jp" target="_blank" rel="noopener">flowzu.jp</a></p>
+  </div>
+  <div class="tool gpt">
+    <div class="role">STEP 2 ／ 診断</div>
+    <h4>🟪 ChatGPT</h4>
+    <p style="font-size:.9rem;margin:6px 0 0;">できた流れをPDFで渡して、メンター役に診断してもらう。<strong>無料版・ログインなしでOK。</strong><br>👉 <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a></p>
+  </div>
+</div>
+
+<h2 id="demo"><span class="num">4</span>デモで見ること（前半・スクリーンと一緒に）</h2>
+<div class="demos">
+  <div class="demo">
+    <span class="tag">デモ①</span>
+    <h4>🍔 ハンバーガー屋「ハーベスト」</h4>
+    <ul>
+      <li>チャットで説明 → 流れがその場で生成される</li>
+      <li>「畑からの収穫」は強み？ ボトルネック？——<strong>同じ工程が両方の顔を持つ</strong></li>
+      <li>農家と組む＝パートナーも流れの上に現れる</li>
+    </ul>
+  </div>
+  <div class="demo">
+    <span class="tag">デモ②</span>
+    <h4>⛺ キャンプ用品レンタル</h4>
+    <ul>
+      <li>「レンタル事業やりたい」の一言から、申込→点検→返却→清掃→在庫登録まで一気に出る</li>
+      <li>備品点検が2回ある——<strong>隠れた工程が見つかる</strong></li>
+      <li>ぼんやり構想でもここまで出る。<strong>ワークの安心材料に</strong></li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="work"><span class="num">5</span>ワークの手順（19:50〜／30分）</h2>
+<div class="callout danger">
+  <p><strong>⚠️ 最初に必ずFlowzuにログイン！</strong>　ログインしていないと<strong>作った内容が保存されません</strong>。アカウントが無い人は今すぐ無料登録 → <a href="https://flowzu.jp" target="_blank" rel="noopener">flowzu.jp</a></p>
+</div>
+<ol class="steps">
+  <li><b>スタートとゴールを決める</b><br><span class="sub">迷ったら「価値を届ける1サイクル」＝申込（or 仕入れ）→ 提供・引き渡しまで。広すぎ・細すぎは後で直せるので、まず1サイクル。お金の回収まで入れるかは自由。</span></li>
+  <li><b>作り方を選ぶ</b><br><span class="sub">事業がまだ<strong>ぼんやり</strong> → チャットに「〇〇をやりたい。スタートは△△、ゴールは□□」と入れて生成。<br>すでに<strong>解像度が高い</strong> → AIに聞くより、エディタで自分の手で描いた方が早い。</span></li>
+  <li><b>流れを眺めて、違和感を直す</b><br><span class="sub">「この工程、実際は違う」「これが抜けてる」に気づいたら修正。その違和感こそ解像度が上がっている証拠。</span></li>
+  <li><b>PDFをダウンロード</b><br><span class="sub">ファイルが重くてChatGPTに弾かれたら、「PDF 圧縮」で検索して圧縮してから添付。</span></li>
+  <li><b>ChatGPTで診断する</b><br><span class="sub">下のプロンプトをコピー →「{ }」を自分の内容に書き換え → PDFを添付して送信。</span></li>
+  <li><b>気づきを発表シート（下の7章）に書き込む</b><br><span class="sub">診断の【結論】と、自分で気づいたことをメモ。これがそのまま発表の台本になります。</span></li>
+</ol>
+
+<h2 id="prompt"><span class="num">6</span>診断プロンプト（コピーして使う）</h2>
+<p>ChatGPTに貼り付けて、<code>{ }</code> の2箇所を自分の内容に書き換えてから、FlowzuのPDFを添付して送信してください。</p>
+<div class="promptbox">
+  <div class="bar">
+    <span>📋 ChatGPTに貼るプロンプト</span>
+    <button class="copy" onclick="copyPrompt(this)">📋 プロンプトをコピー</button>
+  </div>
+<pre id="prompt-text">あなたは経験豊富で、面倒見のいい事業メンターです。
+率直に、でも前向きに。専門用語はできるだけ使わず、使う場合は
+一言の説明を添えて、中学生にも伝わる言葉で書いてください。
+
+# 私の事業
+- なぜ私がやるか(Why)：{第2回の宿題}
+- 誰に・何を(Who/What)：{第3回のペルソナ}
+- どう届けるか(How)：添付の業務フロー（Flowzuで作成したPDF）
+
+# 出力ルール
+- 最初に、このフローの良いところを1つ挙げる（1文）
+- 続けて下の5項目。各項目は必ずこの4行のPREP形式で、4行を超えない：
+  【結論】ひとことで言い切る
+  【理由】なぜそう言えるのか
+  【例】フローのどの工程の話か＋具体例
+  【つまり】明日から何を意識すればいいか
+- 全体で800字以内。長い解説はしない
+
+# 5項目
+1. 解像度：この事業の解像度をさらに上げるために、次に答えるべき問い
+2. ボトルネック：いちばん危ない「ここが詰まると全部止まる」工程
+3. 強み：競合がマネしにくい、この事業ならではの工程・資産
+4. 競合との違い：よくある競合の流れと決定的に違う工程（弱いなら正直に）
+5. パートナー：自分で抱え込まず、組んだほうがいい相手（誰に・最初に何を頼むか）
+
+最後に【最初の一手】を1つだけ：来週すぐ着手できる行動を
+「誰に・何を・いつまでに」の形で提案してください。</pre>
+</div>
+<div class="callout">
+  <p><strong>読み方のコツ：</strong>返ってきたら、まず各項目の<strong>【結論】</strong>だけ拾えば30秒で全体がつかめます。診断に納得いかなくてもOK——「それは違う」と言えること自体、解像度が上がっている証拠です。</p>
+</div>
+
+<h2 id="present"><span class="num">7</span>発表シート（20:20〜／これがそのまま台本）</h2>
+<p>3人組で、<strong>1人＝発表5分＋フィードバック3分</strong>。全員が発表します。下の①〜⑥を上から順に読み上げれば、ちょうど5分になります。<span class="savemsg">✍️ 入力は自動保存（このブラウザ内のみ）。</span></p>
+
+<div class="sheetblk">
+  <div class="bh"><span class="no">①</span><span class="ttl">Why ― なぜ自分がやるのか</span><span class="tm2">30秒</span></div>
+  <p class="q">第2回で言語化した自分のWhyを、一言で。</p>
+  <textarea rows="2" data-store="w1" placeholder="例：地元の食材の価値が正しく伝わっていないのが悔しいから"></textarea>
+</div>
+
+<div class="sheetblk">
+  <div class="bh"><span class="no">②</span><span class="ttl">Who / What ― 誰に・何を届けるか</span><span class="tm2">30秒</span></div>
+  <p class="q">第3回で決めたペルソナ（顧客像）と、届けるもの。</p>
+  <textarea rows="2" data-store="w2" placeholder="例：週末に家族で沖縄旅行に来る30代夫婦に、地元食材のバーガー体験を"></textarea>
+</div>
+
+<div class="sheetblk">
+  <div class="bh"><span class="no">③</span><span class="ttl">How ― 事業の流れ（Flowzuの画面を見せながら）</span><span class="tm2">60秒</span></div>
+  <p class="q">スタート／ゴールをどこに置いたか＋主な登場人物。</p>
+  <div class="duo">
+    <div><div class="cl">スタートに置いた工程</div><input type="text" data-store="w3a" placeholder="例：農家への発注"></div>
+    <div><div class="cl">ゴールに置いた工程</div><input type="text" data-store="w3b" placeholder="例：提供・お見送り"></div>
+  </div>
+  <div class="cl" style="font-size:.76rem;font-weight:800;color:var(--accent-2);margin-top:8px;">主な登場人物（レーン）</div>
+  <input type="text" data-store="w3c" placeholder="例：仕入れ担当／調理担当／接客担当／農家">
+</div>
+
+<div class="sheetblk">
+  <div class="bh"><span class="no">④</span><span class="ttl">Before → After ― 解像度はどう変わったか</span><span class="tm2">60秒</span></div>
+  <p class="q">今日いちばん大事なところ。作る前と後で、見え方がどう変わった？</p>
+  <div class="duo">
+    <div><div class="cl">【Before】元々ここまでは見えていた</div><textarea rows="3" data-store="w4a" placeholder="例：仕入れて、作って、売る、くらいのイメージ"></textarea></div>
+    <div><div class="cl">【After】新しく見えるようになったこと</div><textarea rows="3" data-store="w4b" placeholder="例：仕込みが1人に依存していること。点検・保管の工程が丸ごと抜けていたこと"></textarea></div>
+  </div>
+</div>
+
+<div class="sheetblk">
+  <div class="bh"><span class="no">⑤</span><span class="ttl">気づき ― AI診断と自分の目から</span><span class="tm2">90秒</span></div>
+  <p class="q">ChatGPT診断の【結論】と、自分で気づいたことを合わせて。</p>
+  <div class="duo">
+    <div><div class="cl">ボトルネック（詰まると全部止まる工程）</div><textarea rows="2" data-store="w5a"></textarea></div>
+    <div><div class="cl">強み（マネされにくい工程・資産）</div><textarea rows="2" data-store="w5b"></textarea></div>
+    <div><div class="cl">競合との違い</div><textarea rows="2" data-store="w5c"></textarea></div>
+    <div><div class="cl">組みたいパートナー</div><textarea rows="2" data-store="w5d"></textarea></div>
+  </div>
+</div>
+
+<div class="sheetblk">
+  <div class="bh"><span class="no">⑥</span><span class="ttl">次の一手 ― 来週やること1つ</span><span class="tm2">30秒</span></div>
+  <p class="q">ボトルネック解消 or 強み強化のどちらかで1つだけ。</p>
+  <div class="duo">
+    <div><div class="cl">何をする（誰に・どこで）</div><textarea rows="2" data-store="w6a" placeholder="例：仕込みを手伝ってくれそうな△△さんに相談する"></textarea></div>
+    <div><div class="cl">いつまでに</div><input type="text" data-store="w6b" placeholder="例：8月5日（水）までに"></div>
+  </div>
+</div>
+
+<h3>聞き手のみなさんへ ― フィードバック3分の観点</h3>
+<p style="font-size:.9rem;">まず「いいところ」を1つ → 続けて下の観点から1つ。<strong>最低1人1コメント。</strong></p>
+<div class="fbgrid">
+  <div class="f"><b>① Whyとつながってる？</b><br>その仕組みは、Whyを実現する形になっている？</div>
+  <div class="f"><b>② 粒度はちょうどいい？</b><br>スタート／ゴールの切り取りは広すぎ？細すぎ？</div>
+  <div class="f"><b>③ 抜けている工程はない？</b><br>自分の経験から「ここが隠れてそう」「ここで詰まりそう」はない？</div>
+  <div class="f"><b>④ 次の一手は動ける具体性？</b><br>「誰に何を聞きに行く」まで落ちている？</div>
+</div>
+
+<h2 id="homework"><span class="num">8</span>宿題</h2>
+<div class="callout">
+  <p><strong>⑥に書いた「次の一手」を、来週、実行する。</strong>それだけです。</p>
+  <p>帰る前に、日付をカレンダーに入れてしまいましょう。「分かった」で終わらせず「動いた」に変える——今日の締めくくりです。</p>
+</div>
+
+<footer>
+  AI時代の起業実践プログラム 第4回「ビジネスのサプライチェーン仕組み作り」<br>
+  講師：西田 拓郎（フォーシーズ株式会社）｜会場：Lagoon KOZA（沖縄県沖縄市中央1-7-8）
+</footer>
+
+</main>
+
+<script>
+// ---- プロンプトのコピー ----
+async function copyPrompt(btn) {
+  const text = document.getElementById('prompt-text').innerText;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (_) { ok = false; }
+  }
+  if (!ok) {
+    // 最終手段：全文を選択状態にして手動コピーを1キーで済ませる
+    try {
+      const pre = document.getElementById('prompt-text');
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (_) {}
+  }
+  btn.textContent = ok ? '✅ コピーしました' : '⚠️ 全文を選択しました → Ctrl/Cmd+C';
+  setTimeout(() => { btn.textContent = '📋 プロンプトをコピー'; }, 3000);
+}
+
+// ---- 発表シートの自動保存（このブラウザのlocalStorageのみ） ----
+(function () {
+  const PREFIX = 'lagoon4:';
+  try {
+    document.querySelectorAll('[data-store]').forEach(function (el) {
+      const key = PREFIX + el.dataset.store;
+      const saved = localStorage.getItem(key);
+      if (saved !== null) el.value = saved;
+      el.addEventListener('input', function () {
+        try { localStorage.setItem(key, el.value); } catch (_) {}
+      });
+    });
+  } catch (_) { /* localStorage不可の環境では自動保存なしで動作 */ }
+})();
+</script>
+
+</body>
+</html>
