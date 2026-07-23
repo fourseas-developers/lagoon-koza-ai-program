@@ -42,6 +42,17 @@
   .hero h1 { font-size: clamp(1.5rem, 4.5vw, 2.1rem); margin: 0 0 14px; line-height: 1.4; }
   .hero .facts { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: .9rem; }
 
+  /* ---- profile ---- */
+  .profile { display: flex; gap: 18px; align-items: flex-start; border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 22px 0 0; }
+  .profile .avatar { width: 84px; height: 84px; flex: none; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.4rem; letter-spacing: .05em; overflow: hidden; }
+  .profile .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .profile .pr-label { font-size: .72rem; font-weight: 800; color: var(--accent-2); letter-spacing: .08em; }
+  .profile h4 { margin: 2px 0 0; font-size: 1.15rem; }
+  .profile .en { font-size: .78rem; color: var(--muted); margin: 0 0 6px; }
+  .profile .bio { font-size: .88rem; margin: 6px 0 0; }
+  .profile .chip { display: inline-block; background: var(--soft); color: var(--accent-2); font-size: .76rem; font-weight: 800; border-radius: 999px; padding: 2px 12px; margin-top: 8px; }
+  @media (max-width: 680px) { .profile { flex-direction: column; } }
+
   h2 { font-size: 1.45rem; margin: 56px 0 12px; padding-bottom: 8px; border-bottom: 3px solid var(--soft); }
   h2 .num { display: inline-block; background: var(--accent); color: #fff; border-radius: 8px; padding: 1px 11px; font-size: .8rem; font-weight: 800; vertical-align: middle; margin-right: 10px; }
   h3 { font-size: 1.08rem; margin: 26px 0 8px; color: var(--accent-2); }
@@ -140,6 +151,7 @@
 <body>
 
 <nav class="top">
+  <a href="#profile">講師</a>
   <a href="#goal">ゴール</a>
   <a href="#flow">今日の流れ</a>
   <a href="#idea">考え方</a>
@@ -165,6 +177,17 @@
 <div class="callout">
   <p><strong>このページの使い方：</strong>今日はこの1ページだけ開いておけばOKです。講義パートはスクリーンと一緒に、ワーク・発表パートは手元のPCでこのページを使います。<strong>入力した内容はこのブラウザにだけ自動保存されます（サーバーには送信されません）。</strong></p>
 </div>
+
+<section class="profile" id="profile">
+  <div class="avatar">西田</div>
+  <div>
+    <div class="pr-label">講師</div>
+    <h4>西田 拓郎</h4>
+    <p class="en">Takuro Nishida ― フォーシーズ株式会社 取締役COO</p>
+    <p class="bio">東京出身。新卒でエンジニアとしてキャリアをスタートし、スタートアップ企業で4年間の勤務を経て退職後に上場。2022年に沖縄へ移住し、フォーシーズ株式会社のCOOとして経営に携わる。自身の経験を活かし、スタートアップ支援プラットフォーム「KSAスタジオ」を創設。プロダクト開発を中心に、補助金活用やビジネスマッチングの支援も行っている。</p>
+    <span class="chip">🟦 本日使う「Flowzu」の開発者</span>
+  </div>
+</section>
 
 <h2 id="goal"><span class="num">1</span>今日のゴール</h2>
 <p>今日のゴールはひとつ——<strong>自分の事業の「解像度」を一気に上げる</strong>こと。終わったとき、次の5つを持ち帰っている状態を目指します。</p>
@@ -212,11 +235,11 @@
 <div class="demos">
   <div class="demo">
     <span class="tag">デモ①</span>
-    <h4>🍔 ハンバーガー屋「ハーベスト」</h4>
+    <h4>🏪 コンビニ（毎日使う店の、意外な裏側）</h4>
     <ul>
-      <li>チャットで説明 → 流れがその場で生成される</li>
-      <li>「畑からの収穫」は強み？ ボトルネック？——<strong>同じ工程が両方の顔を持つ</strong></li>
-      <li>農家と組む＝パートナーも流れの上に現れる</li>
+      <li>チャットで説明 → 業務の流れがその場で生成される</li>
+      <li>「1日3便の配送」は強み？ ボトルネック？——<strong>同じ工程が両方の顔を持つ</strong></li>
+      <li>弁当は専用工場・配送は共同配送——<strong>組む相手（パートナー）も流れの上に現れる</strong></li>
     </ul>
   </div>
   <div class="demo">
@@ -294,7 +317,7 @@
 <div class="sheetblk">
   <div class="bh"><span class="no">②</span><span class="ttl">Who / What ― 誰に・何を届けるか</span><span class="tm2">30秒</span></div>
   <p class="q">第3回で決めたペルソナ（顧客像）と、届けるもの。</p>
-  <textarea rows="2" data-store="w2" placeholder="例：週末に家族で沖縄旅行に来る30代夫婦に、地元食材のバーガー体験を"></textarea>
+  <textarea rows="2" data-store="w2" placeholder="例：週末に家族で沖縄旅行に来る30代夫婦に、地元食材のカフェ体験を"></textarea>
 </div>
 
 <div class="sheetblk">
